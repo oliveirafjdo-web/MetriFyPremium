@@ -1,0 +1,170 @@
+
+{% extends "base.html" %}
+{% block content %}
+<h2 class="mb-3">Dashboard</h2>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h6>Total de Produtos</h6>
+        <h2>{{ total_produtos }}</h2>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h6>Estoque Total</h6>
+        <h2>{{ estoque_total }}</h2>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h6>Receita Total</h6>
+        <h2>R$ {{ '%.2f'|format(receita_total) }}</h2>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h6>Lucro Total</h6>
+        <h2>R$ {{ '%.2f'|format(total_lucro) }}</h2>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h6>Margem média</h6>
+        <h2>{{ '%.2f'|format(margem_media_pct) }}%</h2>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h6>Ticket médio</h6>
+        <h2>R$ {{ '%.2f'|format(ticket_medio_global) }}</h2>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h6>Comissão Total</h6>
+        <h2>R$ {{ '%.2f'|format(comissao_total) }}</h2>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <h6>Produto mais vendido</h6>
+        {% if produto_mais_vendido %}
+          <p class="mb-1"><strong>{{ produto_mais_vendido.titulo }}</strong></p>
+          <p class="mb-0">Qtd: {{ produto_mais_vendido.qtd }}</p>
+        {% else %}
+          <p>Sem dados ainda.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <h6>Maior lucro</h6>
+        {% if produto_maior_lucro %}
+          <p class="mb-1"><strong>{{ produto_maior_lucro.titulo }}</strong></p>
+          <p class="mb-0">Lucro: R$ {{ '%.2f'|format(produto_maior_lucro.lucro) }}</p>
+        {% else %}
+          <p>Sem dados ainda.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <h6>Pior margem</h6>
+        {% if produto_pior_margem %}
+          <p class="mb-1"><strong>{{ produto_pior_margem.titulo }}</strong></p>
+          <p class="mb-0">Margem: {{ '%.2f'|format(produto_pior_margem.margem_pct) }}%</p>
+        {% else %}
+          <p>Sem dados ainda.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-md-8">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h6>TOP 5 produtos por lucro</h6>
+        <canvas id="chartTopLucro" height="120"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h6>Curva ABC (nº de produtos)</h6>
+        <canvas id="chartABC" height="180"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const labelsTop = {{ chart_labels|tojson }};
+const dataLucro = {{ chart_lucros|tojson }};
+
+const ctxTop = document.getElementById('chartTopLucro');
+if (ctxTop && labelsTop.length > 0) {
+  new Chart(ctxTop, {
+    type: 'bar',
+    data: {
+      labels: labelsTop,
+      datasets: [{
+        label: 'Lucro por produto (R$)',
+        data: dataLucro
+      }]
+    },
+    options: {
+      responsive: true,
+      scales: {
+        y: { beginAtZero: true }
+      }
+    }
+  });
+}
+
+const ctxABC = document.getElementById('chartABC');
+if (ctxABC) {
+  const abc = {{ abc_contagem|tojson }};
+  new Chart(ctxABC, {
+    type: 'pie',
+    data: {
+      labels: ['Classe A', 'Classe B', 'Classe C'],
+      datasets: [{
+        data: [abc.A || 0, abc.B || 0, abc.C || 0]
+      }]
+    },
+    options: {
+      responsive: true
+    }
+  });
+}
+</script>
+{% endblock %}
